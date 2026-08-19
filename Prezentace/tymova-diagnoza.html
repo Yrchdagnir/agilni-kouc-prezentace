@@ -320,7 +320,7 @@
     #team-diagnosis-app .lanes {
       grid-column: 1 / -1;
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 16px;
     }
 
@@ -496,9 +496,9 @@
   <div class="shell">
     <header>
       <div>
-        <p class="eyebrow">Anonymizovaná syntéza 1v1 rozhovorů</p>
+        <p class="eyebrow">Anonymizovaná syntéza individuálních rozhovorů a zpráv</p>
         <h1>Tým netrpí nedostatkem práce. Trpí nedostatkem společného směru.</h1>
-        <p class="subtitle">Mapa ukazuje, jak se nejasný produktový slib, únava dlouhého projektu a nízká důvěra spojují do jednoho opakujícího se vzorce.</p>
+        <p class="subtitle">Mapa ukazuje, jak se nejasný produktový slib, únava dlouhého projektu, nízká důvěra a omezené podmínky pro spolupráci spojují do jednoho opakujícího se vzorce.</p>
       </div>
       <nav class="mode-switch" aria-label="Pohled">
         <button class="mode-btn" type="button" data-view="map" aria-selected="true">Mapa vazeb</button>
@@ -574,6 +574,17 @@
               <li>Dlouhé trvání zvyšuje tlak na dokončení, ale snižuje ochotu dělat discovery.</li>
             </ul>
           </article>
+
+          <article class="lane" style="--lane-color: var(--teal)">
+            <h3>Distribuovaná spolupráce a kapacita</h3>
+            <p class="summary">Tým pracuje vzdáleně, part-time a s nerovnoměrnou dostupností. Lidé pak dostávají feedback pozdě a některé úkoly řeší izolovaně.</p>
+            <ul class="item-list">
+              <li>Okamžitá zpětná vazba a průběžné párování nejsou běžnou součástí práce.</li>
+              <li>Část lidí čeká na vstupy nebo assety, zatímco každý drží vlastní frontu práce.</li>
+              <li>Denní synchronizaci nelze očekávat bez společné kapacity a jasného pracovního závazku.</li>
+              <li>Nový systém zlepšuje přehled a snižuje závislost na jednom člověku, ale sám nevytvoří týmovou soudržnost.</li>
+            </ul>
+          </article>
         </div>
       </section>
 
@@ -587,6 +598,7 @@
               <li>Jaká je nejmenší verze, za kterou se tým nebude stydět a na které jde ověřit zájem?</li>
               <li>Co vědomě nebude v MVP, i když je to zajímavé na tvorbu?</li>
               <li>Kdo má finální produktové rozhodnutí, když se tým neshodne?</li>
+              <li>Jaké minimum společného času, review a párování je při reálné kapacitě udržitelné?</li>
             </ol>
           </article>
 
@@ -595,11 +607,11 @@
             <div class="roadmap">
               <div class="roadmap-row">
                 <div class="roadmap-label" style="--row-color: var(--blue)">Now</div>
-                <div class="roadmap-content">Product intent, cílový hráč, MVP hypothesis, první playtest nebo trailer hypotéza, definice Not doing.</div>
+                <div class="roadmap-content">Product intent, cílový hráč, MVP hypothesis, definice Not doing a realistický capacity check pro každou roli.</div>
               </div>
               <div class="roadmap-row">
                 <div class="roadmap-label" style="--row-color: var(--teal)">Next</div>
-                <div class="roadmap-content">Iterace hlavní smyčky, úpravy podle evidence, první epicy napojené do Jira Software.</div>
+                <div class="roadmap-content">Iterace hlavní smyčky, úpravy podle evidence, časné review body, párování kritických rolí a epicy napojené do Jira Software.</div>
               </div>
               <div class="roadmap-row">
                 <div class="roadmap-label" style="--row-color: var(--violet)">Later</div>
@@ -655,7 +667,7 @@
           sub: "není rozhodnuté",
           title: "MVP není rozhodnuté",
           description: "MVP zatím není formulované jako nejmenší ověření hodnoty. Tým proto neví, co je nutné a co je odklad.",
-          evidence: ["hra už měla být dávno venku", "lidi chtějí vidět content, aby mohli dělat závěry", "není jasné, co musí být hotové pro ověření"],
+          evidence: ["hra už měla být dávno venku", "část týmu by si tento projekt znovu nevybrala", "není jasné, co musí být hotové pro ověření"],
           risk: "Tým může dál vyrábět objem místo důkazu hodnoty.",
           action: "Vybrat jeden ověřitelný scénář a jeden signál úspěchu."
         },
@@ -670,7 +682,7 @@
           sub: "produkt vs portfolio",
           title: "Rozdílná ambice týmu",
           description: "Pro někoho je projekt šance udělat úspěšnou hru. Pro někoho je to portfolio, trénink nebo kapitola, kterou chce uzavřít.",
-          evidence: ["beru to jako příležitost se něco naučit", "hra nebude mít větší úspěch", "chci to už mít za sebou"],
+          evidence: ["beru to jako příležitost se něco naučit", "hra nebude mít větší úspěch", "projekt se dokončuje hlavně proto, aby byl dokončen"],
           risk: "Stejná práce má pro různé lidi jiný smysl, takže se rozchází energie i standard.",
           action: "Pojmenovat společnou ambici pro další 2-3 měsíce."
         },
@@ -685,7 +697,7 @@
           sub: "mnoho let bez závěru",
           title: "Únava dlouhého projektu",
           description: "Dlouhá historie projektu snižuje trpělivost, zvyšuje tlak na dokončení a oslabuje ochotu znovu otevírat směr.",
-          evidence: ["tahají to několik let", "mám pocit, že jsme pořád na začátku", "chci uzavřít kapitolu"],
+          evidence: ["tahají to několik let", "mám pocit, že jsme pořád na začátku", "dlouhý projekt se kombinuje se školou, další prací a vyčerpáním"],
           risk: "Tým může tlačit na dokončení bez rozhodnutí, co vlastně dokončuje.",
           action: "Zvolit režim: produktová ambice, nebo důstojné uzavření."
         },
@@ -700,7 +712,7 @@
           sub: "je poškozená",
           title: "Důvěra je poškozená",
           description: "V týmu zaznívá, že si lidé nevěří v kvalitu práce. Zároveň je bolestivé, když se kritika objeví pozdě nebo osobně.",
-          evidence: ["nevěří lidem, že práci udělají správně", "zapomíná, že je v týmu", "nechce opravovat věci po lidech"],
+          evidence: ["nevěří lidem, že práci udělají správně", "zapomíná, že je v týmu", "lidé necítí, že fungují jako skutečný tým"],
           risk: "Bez důvěry vzniká mikromanagement, obrana a pozdní zásahy.",
           action: "Zavést včasné review body a jasné quality bar."
         },
@@ -730,7 +742,7 @@
           sub: "přichází pozdě",
           title: "Feedback přichází pozdě",
           description: "Když se problém otevře až po delší době, lidé ho vnímají jako zpochybnění práce, ne jako běžné učení.",
-          evidence: ["problém se nevytáhl na sprintu, ale až po dvou týdnech", "schválená verze se zpětně zpochybnila", "kritika kvality přichází až po dokončení"],
+          evidence: ["problém se nevytáhl na sprintu, ale až po dvou týdnech", "schválená verze se zpětně zpochybnila", "návazná role dává feedback až po dokončení práce"],
           risk: "Tým mrhá časem a konflikt se přesune z práce na lidi.",
           action: "Domluvit feedback cadence: malý review checkpoint dřív než hotovo."
         },
@@ -748,6 +760,21 @@
           evidence: ["vizuál nejvíc navnadil lidi", "trailery budou klíčové", "puzzle her nevychází tolik"],
           risk: "Marketing se bude řešit pozdě jako obal, ne jako test slibu hry.",
           action: "V JPD založit trailer/playtest hypotézu a ověřit zájem dřív než velký scope."
+        },
+        {
+          id: "capacity",
+          x: 78,
+          y: 500,
+          r: 54,
+          color: "var(--teal)",
+          category: "Spolupráce",
+          label: ["Podmínky", "spolupráce"],
+          sub: "async a kapacita",
+          title: "Tým nemá stabilní podmínky pro těsnou spolupráci",
+          description: "Vzdálený part-time režim, různá dostupnost a závislosti mezi rolemi omezují průběžnou zpětnou vazbu i pocit společné práce.",
+          evidence: ["lidé někdy řeší vlastní úkol úplně sami", "denní cally nejsou při současném režimu realistické", "některé role čekají na assety nebo vstupy"],
+          risk: "Strukturální omezení se budou zaměňovat za lenost, nezájem nebo neschopnost.",
+          action: "Domluvit minimum synchronních bodů, pairing pro závislé role a viditelný capacity check."
         }
       ];
 
@@ -762,7 +789,11 @@
         ["quality", "trust"],
         ["feedback", "trust"],
         ["trust", "quality"],
-        ["market", "ambition"]
+        ["market", "ambition"],
+        ["capacity", "feedback"],
+        ["capacity", "trust"],
+        ["capacity", "fatigue"],
+        ["capacity", "quality"]
       ];
 
       const nodeById = new Map(nodes.map(node => [node.id, node]));
