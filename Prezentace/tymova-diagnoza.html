@@ -1,0 +1,879 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Týmová diagnóza</title>
+</head>
+<body>
+<div id="team-diagnosis-app">
+  <style>
+    #team-diagnosis-app {
+      --ink: #182027;
+      --muted: #63707a;
+      --line: #d5dde4;
+      --soft: #f5f7f8;
+      --surface: #ffffff;
+      --blue: #2765b3;
+      --teal: #1c7c71;
+      --amber: #a65f00;
+      --rose: #b43a54;
+      --violet: #7452a3;
+      --green: #407a34;
+      --shadow: 0 18px 45px rgba(24, 32, 39, 0.10);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.96), rgba(246,248,249,0.98)),
+        radial-gradient(circle at 20% 15%, rgba(39, 101, 179, 0.16), transparent 30%),
+        radial-gradient(circle at 82% 20%, rgba(28, 124, 113, 0.14), transparent 28%),
+        radial-gradient(circle at 50% 88%, rgba(180, 58, 84, 0.12), transparent 32%);
+      min-height: 100vh;
+    }
+
+    #team-diagnosis-app * {
+      box-sizing: border-box;
+    }
+
+    #team-diagnosis-app .shell {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 28px 24px 40px;
+    }
+
+    #team-diagnosis-app header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 24px;
+      align-items: end;
+      padding: 8px 0 22px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    #team-diagnosis-app .eyebrow {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0;
+      text-transform: uppercase;
+      margin: 0 0 8px;
+    }
+
+    #team-diagnosis-app h1 {
+      font-size: clamp(34px, 5vw, 68px);
+      line-height: 0.96;
+      letter-spacing: 0;
+      margin: 0;
+      max-width: 900px;
+    }
+
+    #team-diagnosis-app .subtitle {
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.5;
+      max-width: 780px;
+      margin: 18px 0 0;
+    }
+
+    #team-diagnosis-app .mode-switch {
+      display: flex;
+      gap: 6px;
+      padding: 5px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.72);
+      border-radius: 8px;
+      box-shadow: 0 8px 22px rgba(24,32,39,0.06);
+    }
+
+    #team-diagnosis-app button {
+      font: inherit;
+      color: inherit;
+    }
+
+    #team-diagnosis-app .mode-btn {
+      border: 0;
+      background: transparent;
+      border-radius: 6px;
+      min-height: 36px;
+      padding: 0 12px;
+      cursor: pointer;
+      color: var(--muted);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    #team-diagnosis-app .mode-btn[aria-selected="true"] {
+      color: var(--ink);
+      background: var(--surface);
+      box-shadow: 0 3px 12px rgba(24,32,39,0.11);
+    }
+
+    #team-diagnosis-app main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.65fr);
+      gap: 22px;
+      margin-top: 24px;
+      align-items: start;
+    }
+
+    #team-diagnosis-app .map-panel,
+    #team-diagnosis-app .side-panel,
+    #team-diagnosis-app .lane,
+    #team-diagnosis-app .decision-panel {
+      background: rgba(255,255,255,0.86);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    #team-diagnosis-app .map-panel {
+      padding: 16px;
+      min-height: 640px;
+    }
+
+    #team-diagnosis-app .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 8px;
+    }
+
+    #team-diagnosis-app h2 {
+      font-size: 19px;
+      line-height: 1.2;
+      margin: 0;
+      letter-spacing: 0;
+    }
+
+    #team-diagnosis-app .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      align-items: center;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    #team-diagnosis-app .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    #team-diagnosis-app .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--c);
+    }
+
+    #team-diagnosis-app svg {
+      display: block;
+      width: 100%;
+      min-height: 560px;
+      overflow: visible;
+    }
+
+    #team-diagnosis-app .link {
+      fill: none;
+      stroke: #97a4ad;
+      stroke-width: 2.2;
+      opacity: 0.58;
+    }
+
+    #team-diagnosis-app .link.is-active {
+      stroke-width: 4;
+      opacity: 0.95;
+    }
+
+    #team-diagnosis-app .node-btn {
+      cursor: pointer;
+      outline: none;
+    }
+
+    #team-diagnosis-app .node-circle {
+      fill: var(--surface);
+      stroke: var(--node-color);
+      stroke-width: 4;
+      filter: drop-shadow(0 10px 16px rgba(24, 32, 39, 0.14));
+      transition: transform 150ms ease, stroke-width 150ms ease;
+    }
+
+    #team-diagnosis-app .node-btn:hover .node-circle,
+    #team-diagnosis-app .node-btn:focus-visible .node-circle,
+    #team-diagnosis-app .node-btn.is-active .node-circle {
+      stroke-width: 7;
+    }
+
+    #team-diagnosis-app .node-label {
+      fill: var(--ink);
+      font-size: 14px;
+      font-weight: 800;
+      text-anchor: middle;
+      pointer-events: none;
+    }
+
+    #team-diagnosis-app .node-sub {
+      fill: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      text-anchor: middle;
+      pointer-events: none;
+    }
+
+    #team-diagnosis-app .side-panel {
+      padding: 20px;
+      position: sticky;
+      top: 16px;
+    }
+
+    #team-diagnosis-app .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      letter-spacing: 0;
+    }
+
+    #team-diagnosis-app .tag::before {
+      content: "";
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--active-color);
+    }
+
+    #team-diagnosis-app .side-panel h3 {
+      margin: 0 0 10px;
+      font-size: 28px;
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    #team-diagnosis-app .side-panel p {
+      color: var(--muted);
+      line-height: 1.5;
+      margin: 0 0 18px;
+      font-size: 15px;
+    }
+
+    #team-diagnosis-app .evidence {
+      display: grid;
+      gap: 8px;
+      margin: 18px 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    #team-diagnosis-app .evidence li {
+      border-left: 3px solid var(--active-color);
+      background: var(--soft);
+      padding: 10px 12px;
+      border-radius: 0 6px 6px 0;
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.35;
+    }
+
+    #team-diagnosis-app .metric-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    #team-diagnosis-app .metric {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      min-height: 82px;
+      background: rgba(255,255,255,0.72);
+    }
+
+    #team-diagnosis-app .metric strong {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    #team-diagnosis-app .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    #team-diagnosis-app .view {
+      display: none;
+    }
+
+    #team-diagnosis-app .view.is-visible {
+      display: contents;
+    }
+
+    #team-diagnosis-app .lanes {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    #team-diagnosis-app .lane {
+      padding: 18px;
+      min-height: 420px;
+    }
+
+    #team-diagnosis-app .lane h3 {
+      margin: 0 0 10px;
+      font-size: 21px;
+      letter-spacing: 0;
+    }
+
+    #team-diagnosis-app .lane .summary {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+      margin: 0 0 16px;
+    }
+
+    #team-diagnosis-app .item-list {
+      display: grid;
+      gap: 10px;
+      padding: 0;
+      margin: 0;
+      list-style: none;
+    }
+
+    #team-diagnosis-app .item-list li {
+      display: grid;
+      grid-template-columns: 12px 1fr;
+      gap: 10px;
+      align-items: start;
+      font-size: 14px;
+      line-height: 1.36;
+    }
+
+    #team-diagnosis-app .item-list li::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      margin-top: 5px;
+      border-radius: 50%;
+      background: var(--lane-color);
+    }
+
+    #team-diagnosis-app .decisions {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    #team-diagnosis-app .decision-panel {
+      padding: 20px;
+    }
+
+    #team-diagnosis-app .decision-panel h3 {
+      margin: 0 0 14px;
+      font-size: 22px;
+      letter-spacing: 0;
+    }
+
+    #team-diagnosis-app .roadmap {
+      display: grid;
+      gap: 12px;
+    }
+
+    #team-diagnosis-app .roadmap-row {
+      display: grid;
+      grid-template-columns: 88px 1fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    #team-diagnosis-app .roadmap-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      background: var(--row-color);
+      border-radius: 8px;
+      font-weight: 900;
+      min-height: 64px;
+    }
+
+    #team-diagnosis-app .roadmap-content {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: var(--soft);
+      color: var(--ink);
+      line-height: 1.4;
+      font-size: 14px;
+    }
+
+    #team-diagnosis-app .questions {
+      counter-reset: question;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    #team-diagnosis-app .questions li {
+      counter-increment: question;
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 10px;
+      align-items: start;
+      color: var(--ink);
+      font-size: 15px;
+      line-height: 1.4;
+    }
+
+    #team-diagnosis-app .questions li::before {
+      content: counter(question);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--ink);
+      color: white;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    @media (max-width: 920px) {
+      #team-diagnosis-app header,
+      #team-diagnosis-app main,
+      #team-diagnosis-app .decisions {
+        grid-template-columns: 1fr;
+      }
+
+      #team-diagnosis-app .side-panel {
+        position: static;
+      }
+
+      #team-diagnosis-app .lanes {
+        grid-template-columns: 1fr;
+      }
+
+      #team-diagnosis-app .map-panel {
+        min-height: auto;
+      }
+    }
+
+    @media (max-width: 560px) {
+      #team-diagnosis-app .shell {
+        padding: 18px 14px 28px;
+      }
+
+      #team-diagnosis-app .mode-switch {
+        width: 100%;
+        overflow-x: auto;
+      }
+
+      #team-diagnosis-app .metric-grid,
+      #team-diagnosis-app .roadmap-row {
+        grid-template-columns: 1fr;
+      }
+
+      #team-diagnosis-app svg {
+        min-height: 660px;
+      }
+    }
+  </style>
+
+  <div class="shell">
+    <header>
+      <div>
+        <p class="eyebrow">Anonymizovaná syntéza 1v1 rozhovorů</p>
+        <h1>Tým netrpí nedostatkem práce. Trpí nedostatkem společného směru.</h1>
+        <p class="subtitle">Mapa ukazuje, jak se nejasný produktový slib, únava dlouhého projektu a nízká důvěra spojují do jednoho opakujícího se vzorce.</p>
+      </div>
+      <nav class="mode-switch" aria-label="Pohled">
+        <button class="mode-btn" type="button" data-view="map" aria-selected="true">Mapa vazeb</button>
+        <button class="mode-btn" type="button" data-view="patterns" aria-selected="false">Vzorce</button>
+        <button class="mode-btn" type="button" data-view="next" aria-selected="false">Co dál</button>
+      </nav>
+    </header>
+
+    <main>
+      <section class="view is-visible" data-panel="map">
+        <div class="map-panel">
+          <div class="panel-head">
+            <h2>Největší problémy a jejich vazby</h2>
+            <div class="legend" aria-label="Legenda">
+              <span><i class="dot" style="--c: var(--blue)"></i>Produkt</span>
+              <span><i class="dot" style="--c: var(--rose)"></i>Tým</span>
+              <span><i class="dot" style="--c: var(--amber)"></i>Proces</span>
+              <span><i class="dot" style="--c: var(--teal)"></i>Trh</span>
+            </div>
+          </div>
+          <svg id="diagnosis-map" viewBox="0 0 860 560" role="img" aria-label="Mapa vztahů mezi týmovými a produktovými problémy"></svg>
+        </div>
+
+        <aside class="side-panel" id="detail-panel" style="--active-color: var(--blue)">
+          <span class="tag" id="detail-category">Produkt</span>
+          <h3 id="detail-title">Produktový slib není ostrý</h3>
+          <p id="detail-description">Tým neumí jednou větou říct, komu hra pomáhá, jaký zážitek slibuje a podle čeho pozná, že MVP funguje.</p>
+          <ul class="evidence" id="detail-evidence"></ul>
+          <div class="metric-grid">
+            <div class="metric">
+              <strong>Riziko pro roadmapu</strong>
+              <span id="detail-risk">Roadmapa se změní v seznam featurek bez priority.</span>
+            </div>
+            <div class="metric">
+              <strong>První zásah</strong>
+              <span id="detail-action">Definovat Product intent, MVP hypothesis a Not doing.</span>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="view" data-panel="patterns">
+        <div class="lanes">
+          <article class="lane" style="--lane-color: var(--blue)">
+            <h3>Produktová nejistota</h3>
+            <p class="summary">Nechybí nápady. Chybí pravidlo, podle kterého se pozná, co je pro hráče skutečně důležité teď.</p>
+            <ul class="item-list">
+              <li>Není jasný slib hráči ani cílová niche audience.</li>
+              <li>MVP není definované jako ověření hodnoty, ale spíš jako menší obsah.</li>
+              <li>Marketing, trailer a hra se řeší odděleně, přitom prodávají stejný slib.</li>
+              <li>Část týmu chce vidět hotový content, aby mohla dělat závěry, což oddaluje ověření.</li>
+            </ul>
+          </article>
+
+          <article class="lane" style="--lane-color: var(--rose)">
+            <h3>Důvěra a ownership</h3>
+            <p class="summary">Nízká důvěra není jen osobní konflikt. Vzniká tam, kde není sdílená definice kvality a včasný feedback.</p>
+            <ul class="item-list">
+              <li>Lidé vnímají, že některé věci jsou kritizované pozdě.</li>
+              <li>Technicky silnější lidé nechtějí opravovat práci po ostatních.</li>
+              <li>Někteří členové dostávají volnost bez jasných výstupů a kontrolních bodů.</li>
+              <li>Když se problém pojmenuje až po dvou týdnech, působí to jako útok, ne jako vedení práce.</li>
+            </ul>
+          </article>
+
+          <article class="lane" style="--lane-color: var(--amber)">
+            <h3>Únava dlouhého projektu</h3>
+            <p class="summary">Projekt je pro část týmu příležitost k růstu, pro část kapitola, kterou chce uzavřít. Tyto motivace táhnou jinam.</p>
+            <ul class="item-list">
+              <li>Projekt trvá několik let a pro některé pořád patří ke škole.</li>
+              <li>Někteří vnímají hru spíš jako portfolio než produkt s ambicí uspět.</li>
+              <li>Objevuje se pocit, že hra už měla být dávno venku.</li>
+              <li>Dlouhé trvání zvyšuje tlak na dokončení, ale snižuje ochotu dělat discovery.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" data-panel="next">
+        <div class="decisions">
+          <article class="decision-panel">
+            <h3>Nejdřív rozhodnout, jakou hru dokončují</h3>
+            <ol class="questions">
+              <li>Chceme produkt s ambicí uspět, nebo hlavně důstojně uzavřít dlouhý projekt?</li>
+              <li>Komu přesně hra slibuje hodnotu a jaký zážitek má dodat?</li>
+              <li>Jaká je nejmenší verze, za kterou se tým nebude stydět a na které jde ověřit zájem?</li>
+              <li>Co vědomě nebude v MVP, i když je to zajímavé na tvorbu?</li>
+              <li>Kdo má finální produktové rozhodnutí, když se tým neshodne?</li>
+            </ol>
+          </article>
+
+          <article class="decision-panel">
+            <h3>Převod do Jira Product Discovery</h3>
+            <div class="roadmap">
+              <div class="roadmap-row">
+                <div class="roadmap-label" style="--row-color: var(--blue)">Now</div>
+                <div class="roadmap-content">Product intent, cílový hráč, MVP hypothesis, první playtest nebo trailer hypotéza, definice Not doing.</div>
+              </div>
+              <div class="roadmap-row">
+                <div class="roadmap-label" style="--row-color: var(--teal)">Next</div>
+                <div class="roadmap-content">Iterace hlavní smyčky, úpravy podle evidence, první epicy napojené do Jira Software.</div>
+              </div>
+              <div class="roadmap-row">
+                <div class="roadmap-label" style="--row-color: var(--violet)">Later</div>
+                <div class="roadmap-content">Rozšíření obsahu, větší systémy, polish, nice-to-have nápady a experimenty bez důkazu hodnoty.</div>
+              </div>
+              <div class="roadmap-row">
+                <div class="roadmap-label" style="--row-color: var(--rose)">No</div>
+                <div class="roadmap-content">Věci, které nevedou k ověření slibu hráči, zvětšují scope nebo řeší hlavně chuť něco tvořit.</div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      const root = document.getElementById("team-diagnosis-app");
+      const svg = root.querySelector("#diagnosis-map");
+      const detailPanel = root.querySelector("#detail-panel");
+      const categoryEl = root.querySelector("#detail-category");
+      const titleEl = root.querySelector("#detail-title");
+      const descriptionEl = root.querySelector("#detail-description");
+      const evidenceEl = root.querySelector("#detail-evidence");
+      const riskEl = root.querySelector("#detail-risk");
+      const actionEl = root.querySelector("#detail-action");
+
+      const nodes = [
+        {
+          id: "promise",
+          x: 430,
+          y: 86,
+          r: 72,
+          color: "var(--blue)",
+          category: "Produkt",
+          label: ["Produktový", "slib"],
+          sub: "není ostrý",
+          title: "Produktový slib není ostrý",
+          description: "Tým neumí jednou větou říct, komu hra pomáhá, jaký zážitek slibuje a podle čeho pozná, že MVP funguje.",
+          evidence: ["není jasné, co je slib hráčům", "niche audience je zmíněná, ale nevymezená", "marketing a hra nemají společnou hypotézu"],
+          risk: "Roadmapa se změní v seznam featurek bez priority.",
+          action: "Definovat Product intent, MVP hypothesis a Not doing."
+        },
+        {
+          id: "mvp",
+          x: 248,
+          y: 214,
+          r: 66,
+          color: "var(--blue)",
+          category: "Produkt",
+          label: ["MVP"],
+          sub: "není rozhodnuté",
+          title: "MVP není rozhodnuté",
+          description: "MVP zatím není formulované jako nejmenší ověření hodnoty. Tým proto neví, co je nutné a co je odklad.",
+          evidence: ["hra už měla být dávno venku", "lidi chtějí vidět content, aby mohli dělat závěry", "není jasné, co musí být hotové pro ověření"],
+          risk: "Tým může dál vyrábět objem místo důkazu hodnoty.",
+          action: "Vybrat jeden ověřitelný scénář a jeden signál úspěchu."
+        },
+        {
+          id: "ambition",
+          x: 610,
+          y: 220,
+          r: 68,
+          color: "var(--violet)",
+          category: "Motivace",
+          label: ["Rozdílná", "ambice"],
+          sub: "produkt vs portfolio",
+          title: "Rozdílná ambice týmu",
+          description: "Pro někoho je projekt šance udělat úspěšnou hru. Pro někoho je to portfolio, trénink nebo kapitola, kterou chce uzavřít.",
+          evidence: ["beru to jako příležitost se něco naučit", "hra nebude mít větší úspěch", "chci to už mít za sebou"],
+          risk: "Stejná práce má pro různé lidi jiný smysl, takže se rozchází energie i standard.",
+          action: "Pojmenovat společnou ambici pro další 2-3 měsíce."
+        },
+        {
+          id: "fatigue",
+          x: 672,
+          y: 382,
+          r: 72,
+          color: "var(--amber)",
+          category: "Proces",
+          label: ["Únava", "projektu"],
+          sub: "mnoho let bez závěru",
+          title: "Únava dlouhého projektu",
+          description: "Dlouhá historie projektu snižuje trpělivost, zvyšuje tlak na dokončení a oslabuje ochotu znovu otevírat směr.",
+          evidence: ["tahají to několik let", "mám pocit, že jsme pořád na začátku", "chci uzavřít kapitolu"],
+          risk: "Tým může tlačit na dokončení bez rozhodnutí, co vlastně dokončuje.",
+          action: "Zvolit režim: produktová ambice, nebo důstojné uzavření."
+        },
+        {
+          id: "trust",
+          x: 430,
+          y: 470,
+          r: 72,
+          color: "var(--rose)",
+          category: "Tým",
+          label: ["Důvěra"],
+          sub: "je poškozená",
+          title: "Důvěra je poškozená",
+          description: "V týmu zaznívá, že si lidé nevěří v kvalitu práce. Zároveň je bolestivé, když se kritika objeví pozdě nebo osobně.",
+          evidence: ["nevěří lidem, že práci udělají správně", "zapomíná, že je v týmu", "nechce opravovat věci po lidech"],
+          risk: "Bez důvěry vzniká mikromanagement, obrana a pozdní zásahy.",
+          action: "Zavést včasné review body a jasné quality bar."
+        },
+        {
+          id: "quality",
+          x: 184,
+          y: 388,
+          r: 68,
+          color: "var(--rose)",
+          category: "Tým",
+          label: ["Kvalita", "práce"],
+          sub: "není sdílená",
+          title: "Kvalita práce není sdílená",
+          description: "Některé výstupy působí odfláknutě nebo bez ověření. Problém není jen schopnost jednotlivce, ale chybějící definice hotovo.",
+          evidence: ["výstupy nebyly otestované", "playtesting neměl použitelný výstup", "lidi měli moc volnou ruku"],
+          risk: "Silnější lidé začnou práci přebírat nebo blokovat, slabší se přestanou učit.",
+          action: "Ke každému tasku přidat výstup, ownera, review moment a Definition of Done."
+        },
+        {
+          id: "feedback",
+          x: 126,
+          y: 160,
+          r: 60,
+          color: "var(--amber)",
+          category: "Proces",
+          label: ["Feedback"],
+          sub: "přichází pozdě",
+          title: "Feedback přichází pozdě",
+          description: "Když se problém otevře až po delší době, lidé ho vnímají jako zpochybnění práce, ne jako běžné učení.",
+          evidence: ["problém se nevytáhl na sprintu, ale až po dvou týdnech", "schválená verze se zpětně zpochybnila", "kritika kvality přichází až po dokončení"],
+          risk: "Tým mrhá časem a konflikt se přesune z práce na lidi.",
+          action: "Domluvit feedback cadence: malý review checkpoint dřív než hotovo."
+        },
+        {
+          id: "market",
+          x: 742,
+          y: 120,
+          r: 58,
+          color: "var(--teal)",
+          category: "Trh",
+          label: ["Tržní", "nejistota"],
+          sub: "niche a timing",
+          title: "Tržní nejistota je velká",
+          description: "Tým vnímá, že puzzle hry jsou niche a že vizuál/trailery mohou rozhodnout. Zatím ale není jasné, co přesně se má ověřit.",
+          evidence: ["vizuál nejvíc navnadil lidi", "trailery budou klíčové", "puzzle her nevychází tolik"],
+          risk: "Marketing se bude řešit pozdě jako obal, ne jako test slibu hry.",
+          action: "V JPD založit trailer/playtest hypotézu a ověřit zájem dřív než velký scope."
+        }
+      ];
+
+      const links = [
+        ["promise", "mvp"],
+        ["promise", "ambition"],
+        ["promise", "market"],
+        ["mvp", "feedback"],
+        ["mvp", "quality"],
+        ["ambition", "fatigue"],
+        ["fatigue", "trust"],
+        ["quality", "trust"],
+        ["feedback", "trust"],
+        ["trust", "quality"],
+        ["market", "ambition"]
+      ];
+
+      const nodeById = new Map(nodes.map(node => [node.id, node]));
+      let activeId = "promise";
+
+      function curvedPath(a, b) {
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const mx = (a.x + b.x) / 2;
+        const my = (a.y + b.y) / 2;
+        const normalX = -dy * 0.16;
+        const normalY = dx * 0.16;
+        return `M ${a.x} ${a.y} Q ${mx + normalX} ${my + normalY} ${b.x} ${b.y}`;
+      }
+
+      function renderMap() {
+        svg.innerHTML = "";
+
+        const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+        defs.innerHTML = `
+          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#97a4ad"></path>
+          </marker>
+        `;
+        svg.appendChild(defs);
+
+        links.forEach(([from, to]) => {
+          const a = nodeById.get(from);
+          const b = nodeById.get(to);
+          const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          const active = from === activeId || to === activeId;
+          path.setAttribute("class", `link${active ? " is-active" : ""}`);
+          path.setAttribute("d", curvedPath(a, b));
+          path.setAttribute("marker-end", "url(#arrow)");
+          path.style.stroke = active ? a.color : "";
+          svg.appendChild(path);
+        });
+
+        nodes.forEach(node => {
+          const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+          g.setAttribute("class", `node-btn${node.id === activeId ? " is-active" : ""}`);
+          g.setAttribute("transform", `translate(${node.x}, ${node.y})`);
+          g.setAttribute("tabindex", "0");
+          g.setAttribute("role", "button");
+          g.setAttribute("aria-label", node.title);
+          g.style.setProperty("--node-color", node.color);
+
+          const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          circle.setAttribute("class", "node-circle");
+          circle.setAttribute("r", String(node.r));
+          g.appendChild(circle);
+
+          node.label.forEach((line, index) => {
+            const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+            text.setAttribute("class", "node-label");
+            text.setAttribute("y", String(node.label.length === 1 ? -4 : -12 + index * 19));
+            text.textContent = line;
+            g.appendChild(text);
+          });
+
+          const sub = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          sub.setAttribute("class", "node-sub");
+          sub.setAttribute("y", String(node.label.length === 1 ? 18 : 34));
+          sub.textContent = node.sub;
+          g.appendChild(sub);
+
+          g.addEventListener("click", () => selectNode(node.id));
+          g.addEventListener("keydown", event => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              selectNode(node.id);
+            }
+          });
+
+          svg.appendChild(g);
+        });
+      }
+
+      function selectNode(id) {
+        activeId = id;
+        const node = nodeById.get(id);
+        detailPanel.style.setProperty("--active-color", node.color);
+        categoryEl.textContent = node.category;
+        titleEl.textContent = node.title;
+        descriptionEl.textContent = node.description;
+        riskEl.textContent = node.risk;
+        actionEl.textContent = node.action;
+        evidenceEl.innerHTML = "";
+        node.evidence.forEach(item => {
+          const li = document.createElement("li");
+          li.textContent = item;
+          evidenceEl.appendChild(li);
+        });
+        renderMap();
+      }
+
+      root.querySelectorAll(".mode-btn").forEach(button => {
+        button.addEventListener("click", () => {
+          const view = button.dataset.view;
+          root.querySelectorAll(".mode-btn").forEach(btn => {
+            btn.setAttribute("aria-selected", String(btn === button));
+          });
+          root.querySelectorAll(".view").forEach(panel => {
+            panel.classList.toggle("is-visible", panel.dataset.panel === view);
+          });
+        });
+      });
+
+      selectNode(activeId);
+    })();
+  </script>
+</div>
+</body>
+</html>
